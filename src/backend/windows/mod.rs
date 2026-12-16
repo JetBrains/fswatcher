@@ -44,7 +44,7 @@ use read_directory_changes::{
     UnpackedNotification, READ_DIRECTORY_CHANGES_BUFFER_LAYOUT,
 };
 use tracing::{error, info, instrument, trace, trace_span, warn};
-use windows::Win32::{Foundation::ERROR_INVALID_FUNCTION, System::IO::CancelIo};
+use windows::Win32::{Foundation::ERROR_INVALID_FUNCTION, System::IO::CancelIoEx};
 
 /*
 Rationale:
@@ -663,7 +663,7 @@ impl PendingIO {
 
     fn cancel_io(&self) {
         self.cancelled.store(true, Ordering::SeqCst);
-        unsafe { CancelIo(self.handle.as_handle()) }.unwrap_or_else(|err| error!(?err, "Failed to cancel drive IO"));
+        unsafe { CancelIoEx(self.handle.as_handle(), None) }.unwrap_or_else(|err| error!(?err, "Failed to cancel drive IO"));
     }
 }
 
