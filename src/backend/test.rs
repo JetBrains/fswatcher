@@ -1101,3 +1101,64 @@ mod watch_root {
         });
     }
 }
+
+#[cfg(windows)]
+mod shutdown {
+    use super::*;
+    use std::{
+        fs,
+        sync::mpsc,
+        thread,
+        time::{Duration, Instant},
+    };
+
+    /// A directory read starts on the thread that adds the watch. Destroying the subscription on another thread must
+    /// cancel it, or `shutdown_and_join` waits for the next change on the drive.
+    ///
+    /// Ignored because it changes the machine it runs on: [`with_quiet_drive`] maps a drive letter with `subst`. That
+    /// needs no privileges, but the mapping lives outside the test's own directory.
+    /// - A test process that is killed (a CI timeout, Ctrl+C, a debugger) leaves the mapping until logoff. A later run
+    ///   takes another letter, but enough leftovers use up M to Z, and the test then fails until they are removed with
+    ///   `subst X: /D`.
+    /// - The letter is visible to the whole logon session, so other processes of the same user, Explorer included,
+    ///   see it while the test runs. Under LocalSystem, as some CI agents run, the mapping is global, and every session
+    ///   on the machine sees it.
+    /// - A machine whose policy blocks `subst.exe` fails the test at setup.
+    ///
+    /// Run it by hand with `cargo test --lib backend::test::shutdown -- --ignored`.
+    #[test]
+    #[ignore = "maps a drive letter with subst, see the doc comment"]
+    fn shutdown_does_not_wait_for_a_change_after_the_subscription_is_destroyed_on_another_thread() {
+        enable_logging();
+        with_quiet_drive(|root| {
+            let dir = root.join("watched");
+            fs::create_dir(&dir).unwrap();
+
+            let backend = Box::new(default_backend(BackendOptions::default(), Box::new(|_| {})).unwrap());
+            let subscription = subscription_id();
+            thread::scope(|scope| {
+                scope
+                    .spawn(|| {
+                        backend
+                            .add_watch(&dir, subscription, Scope::DirectChildren, ParentPolicy::Unchecked)
+                            .unwrap()
+                    })
+                    .join()
+                    .unwrap()
+            });
+            backend.destroy_subscription(subscription);
+
+            let (done_tx, done_rx) = mpsc::channel();
+            let started = Instant::now();
+            // A shutdown that waits for a change never ends: the test fails without joining it.
+            let shutdown = thread::spawn(move || done_tx.send(backend.shutdown_and_join()).unwrap());
+            match done_rx.recv_timeout(Duration::from_secs(10)) {
+                Ok(result) => {
+                    shutdown.join().unwrap();
+                    result.unwrap()
+                }
+                Err(_) => panic!("shutdown_and_join waited {:?} for a change on the drive", started.elapsed()),
+            }
+        });
+    }
+}
