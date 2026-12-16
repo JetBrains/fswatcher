@@ -6,11 +6,15 @@
 mod assert_pretty;
 pub mod dir_fixture;
 mod path_macro;
+#[cfg(windows)]
+pub mod quiet_drive;
 pub mod tree_like;
 
 pub(crate) use crate::{path, root};
 pub(crate) use assert_pretty::{assert_eq_pretty, assert_matches};
 pub(crate) use dir_fixture::files;
+#[cfg(windows)]
+pub(crate) use quiet_drive::with_quiet_drive;
 pub(crate) use tree_like::tree_like;
 
 use anyhow::Context;
