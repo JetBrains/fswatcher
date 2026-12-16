@@ -44,7 +44,13 @@ use read_directory_changes::{
     UnpackedNotification, READ_DIRECTORY_CHANGES_BUFFER_LAYOUT,
 };
 use tracing::{error, info, instrument, trace, trace_span, warn};
-use windows::Win32::{Foundation::ERROR_INVALID_FUNCTION, System::IO::CancelIoEx};
+use windows::{
+    core::HRESULT,
+    Win32::{
+        Foundation::{ERROR_INVALID_FUNCTION, ERROR_NOT_FOUND},
+        System::IO::CancelIoEx,
+    },
+};
 
 /*
 Rationale:
@@ -663,7 +669,14 @@ impl PendingIO {
 
     fn cancel_io(&self) {
         self.cancelled.store(true, Ordering::SeqCst);
-        unsafe { CancelIoEx(self.handle.as_handle(), None) }.unwrap_or_else(|err| error!(?err, "Failed to cancel drive IO"));
+        match unsafe { CancelIoEx(self.handle.as_handle(), None) } {
+            Ok(()) => {}
+            // Nothing was pending: the read has already completed and its message is on its way.
+            Err(err) if err.code() == HRESULT::from_win32(ERROR_NOT_FOUND.0) => {
+                trace!("No pending drive IO to cancel, the read has already completed");
+            }
+            Err(err) => error!(?err, "Failed to cancel drive IO"),
+        }
     }
 }
 
