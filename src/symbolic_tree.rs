@@ -94,12 +94,7 @@ impl<V> SymbolicTree<V> {
     ///
     /// While descending from the root to `symbolic_path`, `descend` is consulted for each *strict
     /// ancestor* value. If it returns false, the descent is aborted and the tree is left untouched.
-    pub fn prune(
-        &mut self,
-        symbolic_path: &Path,
-        mut descend: impl FnMut(&V) -> bool,
-        mut f: impl FnMut(&V) -> bool,
-    ) -> Option<HashSet<V>>
+    pub fn prune(&mut self, symbolic_path: &Path, mut descend: impl FnMut(&V) -> bool, mut f: impl FnMut(&V) -> bool) -> Option<HashSet<V>>
     where
         V: Eq + Hash,
     {

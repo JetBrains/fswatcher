@@ -15,6 +15,7 @@ use super::{
     registry::{RecordId, SubscriptionId, Watches},
     Audience, BackendError, BackendEvent, BackendEventContext, BackendEventHandler, FileType, ParentPolicy, Scope, WatcherBackend,
 };
+use crate::util::multi_map::MultiMap;
 use crate::{
     options::{LinuxOptions, UlimitStrategy},
     util::{
@@ -22,7 +23,6 @@ use crate::{
         result_util::ResultExt,
     },
 };
-use crate::util::multi_map::MultiMap;
 
 /// See "Reading events from an inotify file descriptor" at
 /// https://man7.org/linux/man-pages/man7/inotify.7.html
@@ -120,7 +120,12 @@ impl Shared {
         subscriptions: &[SubscriptionId],
         cancelled: &dyn Fn() -> bool,
     ) -> Result<(), BackendError> {
-        fn recur(this: &Shared, canonical_path: &Path, subscriptions: &[SubscriptionId], cancelled: &dyn Fn() -> bool) -> Result<(), BackendError> {
+        fn recur(
+            this: &Shared,
+            canonical_path: &Path,
+            subscriptions: &[SubscriptionId],
+            cancelled: &dyn Fn() -> bool,
+        ) -> Result<(), BackendError> {
             if cancelled() {
                 return Ok(());
             }

@@ -42,7 +42,9 @@ enum SetStorage<T> {
 
 impl<T: Copy + Eq + Hash> IdSet<T> {
     pub fn new() -> Self {
-        Self { storage: SetStorage::Empty }
+        Self {
+            storage: SetStorage::Empty,
+        }
     }
 
     pub fn insert(&mut self, item: T) {

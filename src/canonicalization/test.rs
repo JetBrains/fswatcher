@@ -45,11 +45,7 @@ fn stop_on_first_io_error() {
     let mut t = Tracker::new();
     expect_commands(
         |io| t.register(path!("1", "2", "3"), MissingPolicy::Track, io).unwrap().key,
-        vec![
-            Read(root!(), Directory),
-            Read(path!("1"), Directory),
-            Read(path!("1", "2"), Fail),
-        ],
+        vec![Read(root!(), Directory), Read(path!("1"), Directory), Read(path!("1", "2"), Fail)],
     );
 }
 
@@ -150,14 +146,14 @@ fn ancestor_moved_out() {
         vec![Read(root!(), Directory), Read(path!("1"), Directory)],
     );
 
-    let key2 = expect_commands(|w| t.register(path!("1", "2"), MissingPolicy::Track, w).unwrap().key, vec![Read(path!("1", "2"), Directory)]);
+    let key2 = expect_commands(
+        |w| t.register(path!("1", "2"), MissingPolicy::Track, w).unwrap().key,
+        vec![Read(path!("1", "2"), Directory)],
+    );
 
     let key4 = expect_commands(
         |io| t.register(path!("1", "2", "3", "4"), MissingPolicy::Track, io).unwrap().key,
-        vec![
-            Read(path!("1", "2", "3"), Directory),
-            Read(path!("1", "2", "3", "4"), Directory),
-        ],
+        vec![Read(path!("1", "2", "3"), Directory), Read(path!("1", "2", "3", "4"), Directory)],
     );
 
     let changes = expect_commands(|io| t.handle_event(path!("1", "2").as_path(), BackendEvent::Removed, io), vec![]);
@@ -262,7 +258,10 @@ fn overflow_on_root_rescans_everything() {
         Read(path!("1", "2"), Directory),
         Read(path!("1", "2", "3"), Directory),
     ];
-    let key = expect_commands(|io| t.register(path!("1", "2", "3"), MissingPolicy::Track, io).unwrap().key, expectations.clone());
+    let key = expect_commands(
+        |io| t.register(path!("1", "2", "3"), MissingPolicy::Track, io).unwrap().key,
+        expectations.clone(),
+    );
 
     let updates = expect_commands(|io| t.handle_event(Path::new("/"), BackendEvent::Overflow, io), expectations);
     assert_eq!(vec![(key, CanonicalizationUpdate::Unchanged)], sorted_updates(updates));
@@ -843,7 +842,10 @@ fn unregistering_path_should_destroy_all_unused_watches() {
         |io| t.register(path!("1"), MissingPolicy::Track, io).unwrap().key,
         vec![Read(root!(), Directory), Read(path!("1"), Directory)],
     );
-    let key2 = expect_commands(|i| t.register(path!("1", "2"), MissingPolicy::Track, i).unwrap().key, vec![Read(path!("1", "2"), Directory)]);
+    let key2 = expect_commands(
+        |i| t.register(path!("1", "2"), MissingPolicy::Track, i).unwrap().key,
+        vec![Read(path!("1", "2"), Directory)],
+    );
     let key3 = expect_commands(
         |io| t.register(path!("1", "2", "3"), MissingPolicy::Track, io).unwrap().key,
         vec![Read(path!("1", "2", "3"), Directory)],
@@ -1120,7 +1122,11 @@ fn cyclic_symlink_can_be_repaired() {
     enable_logging();
     let mut t = Tracker::new();
     expect_commands(
-        |io| t.register(path!("1", "s", "3").to_path_buf(), MissingPolicy::Track, io).unwrap().key,
+        |io| {
+            t.register(path!("1", "s", "3").to_path_buf(), MissingPolicy::Track, io)
+                .unwrap()
+                .key
+        },
         vec![
             Read(root!(), Directory),
             Read(path!("1"), Directory),
@@ -1237,7 +1243,10 @@ fn overflow_with_symlink() {
         Read(path!("2"), Directory),
         Read(path!("2", "3"), Directory),
     ];
-    let key = expect_commands(|io| t.register(target_path.clone(), MissingPolicy::Track, io).unwrap().key, expectations.clone());
+    let key = expect_commands(
+        |io| t.register(target_path.clone(), MissingPolicy::Track, io).unwrap().key,
+        expectations.clone(),
+    );
     debug!("emulate overflow on root");
     let updates = expect_commands(|io| t.handle_event(&root!(), BackendEvent::Overflow, io), expectations);
     assert_eq!(vec![(key, CanonicalizationUpdate::Unchanged)], sorted_updates(updates));

@@ -117,15 +117,11 @@ pub enum BackendEvent {
     // TODO separate event for metadata? is it supported by everyone? it exists on linux and macos
     /// Emitted when the metadata of a file or a directory is changed, or when the content of a file is changed.
     /// Be aware that it is possible to overwrite a file with a symlink and vice versa; the only event produced in this case is Changed with the updated FileType.
-    Changed {
-        file_type: FileType,
-    },
+    Changed { file_type: FileType },
     /// It might be useful to distinguish between changes to a file and its creation, because we might save some IO this way.
     /// Unfortunately, macOS has a race; all changes to a recently created file are marked with kFSEventStreamEventFlagItemCreated.
     // TODO delete, not worth it, explain why it is a bad idea. Created might be issued on top of an existing file.
-    RecentlyCreated {
-        file_type: FileType,
-    },
+    RecentlyCreated { file_type: FileType },
     /// The entry is no longer present at the path.
     /// It might mean that the file was physically deleted from the filesystem, but it is also used when an entry is moved to a different path or unmounted.
     Removed,

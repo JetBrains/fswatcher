@@ -4,11 +4,11 @@ use std::{
     path::{Path, PathBuf},
 };
 
-use tracing::{instrument, warn};
 use super::SubscriptionId;
 use crate::util::id_set::IdSet;
 use crate::util::path_util::{head, segments, PathExt};
 use crate::util::{minislab, multi_map::MultiMap, names::Names};
+use tracing::{instrument, warn};
 
 minislab::key!(pub RecordId);
 
@@ -531,7 +531,8 @@ mod test {
         let mut removed = Vec::new();
         t.remove_subscriber(Path::new("/a/b/c"), subscription_id, |record_id, _| {
             removed.push(record_id);
-        }).unwrap();
+        })
+        .unwrap();
 
         assert!(t.is_empty(), "tree is not empty {t:#?}");
         assert_eq!(
@@ -554,7 +555,8 @@ mod test {
         let mut removed = Vec::new();
         t.remove_subscriber(Path::new("/a/b/c"), removed_subscription, |record_id, _| {
             removed.push(record_id);
-        }).unwrap();
+        })
+        .unwrap();
 
         assert_eq!(removed.len(), 2, "expected only the leaf and first empty ancestor to be destroyed");
         assert!(
@@ -584,7 +586,8 @@ mod test {
         let mut removed = Vec::new();
         t.remove_subscriber(Path::new("/a/b/c"), first_subscription, |record_id, _| {
             removed.push(record_id);
-        }).unwrap();
+        })
+        .unwrap();
 
         assert!(removed.is_empty(), "retained node should not be destroyed");
         assert!(t.entry(Path::new("/a/b/c")).unwrap().present().is_some());
@@ -606,7 +609,8 @@ mod test {
         let mut removed = Vec::new();
         t.remove_subscriber_recursively(Path::new("/a/b/c"), removed_subscription, |record_id, _| {
             removed.push(record_id);
-        }).unwrap();
+        })
+        .unwrap();
 
         assert_eq!(
             removed.len(),
@@ -657,7 +661,8 @@ mod test {
         let mut removed = Vec::new();
         t.remove_subscriber_recursively(Path::new("/a/b/c"), removed_subscription, |record_id, _| {
             removed.push(record_id);
-        }).unwrap();
+        })
+        .unwrap();
 
         assert_eq!(
             removed.len(),
@@ -684,7 +689,8 @@ mod test {
         let mut removed = Vec::new();
         t.remove_subscriber_recursively(Path::new("/a/b"), first_subscription, |record_id, _| {
             removed.push(record_id);
-        }).unwrap();
+        })
+        .unwrap();
 
         assert!(removed.is_empty(), "retained subtree should not be destroyed");
         assert!(t.entry(Path::new("/a/b")).unwrap().present().is_some());

@@ -3,8 +3,8 @@ use std::{
     path::{Path, PathBuf},
 };
 
-use tracing::{debug, info};
 use jetbrains_fswatcher::*;
+use tracing::{debug, info};
 
 fn main() {
     tracing_subscriber::fmt()

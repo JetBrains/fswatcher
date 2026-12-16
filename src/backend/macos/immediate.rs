@@ -117,10 +117,7 @@ mod test {
         let watcher = KQueueImmediateWatcher::create().unwrap();
 
         let result = watcher.watch_immediate_changes(dir.path().to_path_buf()).map(|_| ());
-        assert!(
-            matches!(result, Err(ImmediateError::NotAFile)),
-            "expected NotAFile, got {result:?}",
-        );
+        assert!(matches!(result, Err(ImmediateError::NotAFile)), "expected NotAFile, got {result:?}",);
 
         Box::new(watcher).shutdown_and_join().unwrap();
     }

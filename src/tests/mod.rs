@@ -1,10 +1,10 @@
-use std::sync::Arc;
 use crate::test_helpers::enable_logging;
+use std::sync::Arc;
 
 use crate::{backend::fake::FakeWatcherBackend, options::WatcherOptions, Watcher};
 
-mod session_test;
 mod event_stream_test;
+mod session_test;
 
 fn test_options(client_buffer_size: usize, body: impl FnOnce(&FakeWatcherBackend, &Watcher)) {
     enable_logging();

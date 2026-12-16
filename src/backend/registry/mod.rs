@@ -106,7 +106,8 @@ impl<D, R> Watches<D, R> {
                     .remove_subscriber_recursively(canonical_path, subscription_id, &mut direct_destructor)?;
             }
         } else if !self.retained_recursively(canonical_path, subscription_id)? {
-            self.direct.remove_subscriber(canonical_path, subscription_id, &mut direct_destructor)?;
+            self.direct
+                .remove_subscriber(canonical_path, subscription_id, &mut direct_destructor)?;
         }
 
         Ok(())
