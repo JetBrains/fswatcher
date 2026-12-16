@@ -68,8 +68,8 @@ impl ImmediateWatcher for TimerImmediateWatcher {
 mod test {
     use std::{fs::OpenOptions, io::Write};
 
-    use futures::Stream;
     use crate::test_helpers::{assert_matches, delete, enable_logging, files};
+    use futures::Stream;
 
     use super::*;
 

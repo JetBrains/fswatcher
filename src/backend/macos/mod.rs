@@ -18,8 +18,8 @@ use crate::{
 };
 
 use super::{
-    registry::Watches, Audience, BackendError, BackendEvent, BackendEventContext, BackendEventHandler, ParentPolicy, Scope,
-    SubscriptionId, WatcherBackend,
+    registry::Watches, Audience, BackendError, BackendEvent, BackendEventContext, BackendEventHandler, ParentPolicy, Scope, SubscriptionId,
+    WatcherBackend,
 };
 pub use fs_event_stream::FsEventStreamFlags;
 use fs_event_stream::{fs_event_stream, FSEventStream, FSEventStreamEvent, FsEventStreamError};
