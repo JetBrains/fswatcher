@@ -103,7 +103,9 @@ impl<'a> Drop for WatchSessionTx<'a> {
 
 impl<'a> WatchSessionTx<'a> {
     /// See [`WatchSession::watch_root`].
-    #[deprecated(note = "use `add_watch_root`: a `watch_root` under a rescanned path is dropped with it, an `add_watch_root` survives and reports on its own")]
+    #[deprecated(
+        note = "use `add_watch_root`: a `watch_root` under a rescanned path is dropped with it, an `add_watch_root` survives and reports on its own"
+    )]
     pub fn watch_root(&self, path: impl AsRef<Path>, scope: Scope) {
         self.register(path.as_ref(), scope, false)
     }
@@ -407,7 +409,9 @@ impl<'a> WatchSession<'a> {
     /// covering path would. The client re-registers what it still wants when it re-reads the subtree. A client that
     /// watches `dir` and `dir/sub/file` this way hears nothing more about `dir/sub/file` after a `Rescan` of `dir`
     /// until it registers it again; see [`Self::add_watch_root`] for a root that survives.
-    #[deprecated(note = "use `add_watch_root`: a `watch_root` under a rescanned path is dropped with it, an `add_watch_root` survives and reports on its own")]
+    #[deprecated(
+        note = "use `add_watch_root`: a `watch_root` under a rescanned path is dropped with it, an `add_watch_root` survives and reports on its own"
+    )]
     pub fn watch_root(&self, path: impl AsRef<Path>, scope: Scope) {
         #[allow(deprecated)]
         self.tx.watch_root(path, scope)

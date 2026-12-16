@@ -209,9 +209,9 @@ fn assert_eq_events(expected: impl IntoIterator<Item = Event>, actual: impl Into
 
 mod watch_single_file {
     use super::*;
-    use std::fs::rename;
     use crate::test_helpers::*;
     use jetbrains_fswatcher::FileType;
+    use std::fs::rename;
 
     #[test]
     fn create_file() {
@@ -536,9 +536,9 @@ mod watch_single_file {
 
 mod watch_directory {
     use super::*;
-    use std::fs::rename;
     use crate::test_helpers::*;
     use jetbrains_fswatcher::FileType;
+    use std::fs::rename;
 
     // -- change directory permissions
     // -- change child permissions
@@ -743,9 +743,9 @@ mod watch_directory {
 
 mod watch_directory_recursively {
     use super::*;
-    use std::thread;
     use crate::test_helpers::*;
     use jetbrains_fswatcher::FileType;
+    use std::thread;
 
     // -- create a distant child
     // -- delete a distant child
@@ -796,10 +796,10 @@ mod watch_directory_recursively {
 
 mod changes_in_parent_directories {
     use super::*;
-    use std::fs::{remove_dir_all, rename};
-    use std::thread;
     use crate::test_helpers::*;
     use jetbrains_fswatcher::FileType;
+    use std::fs::{remove_dir_all, rename};
+    use std::thread;
 
     #[test]
     fn watch_non_existing_path() {
@@ -897,9 +897,9 @@ mod changes_in_parent_directories {
 
 mod symlinks {
     use super::*;
-    use std::fs;
     use crate::test_helpers::*;
     use jetbrains_fswatcher::FileType;
+    use std::fs;
 
     #[test]
     #[cfg_attr(
@@ -1992,10 +1992,10 @@ mod immediate_change_tracking {
 
 mod subscriptions {
     use super::*;
-    use futures::StreamExt;
     use crate::test_helpers::*;
-    use tokio::time::sleep;
+    use futures::StreamExt;
     use jetbrains_fswatcher::{Event, FileType};
+    use tokio::time::sleep;
 
     #[test]
     fn nested_recursive_subscriptions_outer_survives() {
@@ -2117,12 +2117,12 @@ mod subscriptions {
 #[cfg(target_os = "linux")]
 mod inotify {
     use super::*;
+    use crate::test_helpers::*;
+    use jetbrains_fswatcher::{options::UlimitStrategy, FileType};
     use std::ffi::OsStr;
     use std::fs::rename;
     use std::os::unix::fs::symlink;
-    use crate::test_helpers::*;
     use tracing::info;
-    use jetbrains_fswatcher::{options::UlimitStrategy, FileType};
 
     #[test]
     fn directory_aliased_by_symlink() {

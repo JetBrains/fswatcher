@@ -1,10 +1,10 @@
+use crate::test_helpers::*;
 use crate::util::path_util::PathExt;
 use futures::FutureExt;
 use std::{
     collections::HashSet,
     path::{Path, PathBuf},
 };
-use crate::test_helpers::*;
 
 use super::{test, test_options};
 use crate::{backend::*, canonicalization::CanonicalizationError, session::ClientOverflow, *};
@@ -894,7 +894,10 @@ fn watch_symlink_on_non_existing_link_returns_error() {
 
         let result = session.watch_symlink(&missing_link, Scope::DirectChildren);
         assert!(
-            matches!(result, Err(WatchError::CanonicalizationError(CanonicalizationError::PathDoesNotExist))),
+            matches!(
+                result,
+                Err(WatchError::CanonicalizationError(CanonicalizationError::PathDoesNotExist))
+            ),
             "watch_symlink on a non-existing link should fail with PathDoesNotExist, got: {result:?}"
         );
 

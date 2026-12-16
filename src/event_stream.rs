@@ -1,5 +1,10 @@
-use crate::{backend::{immediate::Changed, Scope}, event::Event, session::{session, WatchSession}, ClientOverflow, Watcher};
 use crate::util::path_util::PathExt;
+use crate::{
+    backend::{immediate::Changed, Scope},
+    event::Event,
+    session::{session, WatchSession},
+    ClientOverflow, Watcher,
+};
 use futures::{stream::BoxStream, StreamExt};
 use std::{
     ops::Deref,
